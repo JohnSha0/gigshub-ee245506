@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BRAND_NAME, BrandMark } from "@/components/Brand";
+import { SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -20,9 +21,9 @@ export const Route = createFileRoute("/auth")({
       },
       { property: "og:title", content: `Sign in to ${BRAND_NAME}` },
       { property: "og:description", content: "One-tap magic-link sign-in to post or find quick gigs in your town." },
-      { property: "og:url", content: "https://fledg.lovable.app/auth" },
+      { property: "og:url", content: `${SITE_URL}/auth` },
     ],
-    links: [{ rel: "canonical", href: "https://fledg.lovable.app/auth" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/auth` }],
   }),
   component: AuthPage,
 });

@@ -11,6 +11,7 @@ import {
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_URL } from "@/lib/site";
 
 function NotFoundComponent() {
   return (
@@ -122,13 +123,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               {
                 "@type": "Organization",
                 name: "Fledg",
-                url: "https://fledg.lovable.app",
-                logo: "https://fledg.lovable.app/favicon.png",
+                url: SITE_URL,
+                logo: `${SITE_URL}/favicon.png`,
               },
               {
                 "@type": "WebSite",
                 name: "Fledg",
-                url: "https://fledg.lovable.app",
+                url: SITE_URL,
                 description:
                   "Hyper-local marketplace for quick gigs near you — tutoring, design, photography, events and errands.",
               },

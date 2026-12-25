@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { MapPin, Users, Briefcase, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAND_NAME, BRAND_TAGLINE, BrandMark, BrandGlyph } from "@/components/Brand";
+import { SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,9 +19,9 @@ export const Route = createFileRoute("/")({
         content:
           "Quick gigs near you, posted by neighbours. Tutoring, design, photography, events and errands — match, chat, get paid.",
       },
-      { property: "og:url", content: "https://fledg.lovable.app/" },
+      { property: "og:url", content: `${SITE_URL}/` },
     ],
-    links: [{ rel: "canonical", href: "https://fledg.lovable.app/" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
   }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();

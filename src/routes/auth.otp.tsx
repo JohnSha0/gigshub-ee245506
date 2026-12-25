@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -34,8 +34,16 @@ function OtpPage() {
   const navigate = useNavigate();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
 
-  const verify = async () => {
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  const verify = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (code.length !== 6) {
       toast.error("Enter the full 6-digit code");
       return;
@@ -78,6 +86,7 @@ function OtpPage() {
   };
 
   const resend = async () => {
+    if (cooldown > 0) return;
     try {
       const { error } =
         channel === "sms"
@@ -87,6 +96,7 @@ function OtpPage() {
               options: { shouldCreateUser: true },
             });
       if (error) throw error;
+      setCooldown(45);
       toast.success("A new code is on the way");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Could not resend");
@@ -112,31 +122,41 @@ function OtpPage() {
           or enter the 6-digit backup code below.
         </p>
 
-        <div className="mt-8 flex justify-center">
-          <InputOTP maxLength={6} value={code} onChange={setCode}>
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-              <InputOTPSlot index={1} />
-              <InputOTPSlot index={2} />
-              <InputOTPSlot index={3} />
-              <InputOTPSlot index={4} />
-              <InputOTPSlot index={5} />
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
+        <form onSubmit={verify}>
+          <div className="mt-8 flex justify-center">
+            <InputOTP maxLength={6} value={code} onChange={setCode}>
+              <InputOTPGroup>
+                <InputOTPSlot index={0} />
+                <InputOTPSlot index={1} />
+                <InputOTPSlot index={2} />
+                <InputOTPSlot index={3} />
+                <InputOTPSlot index={4} />
+                <InputOTPSlot index={5} />
+              </InputOTPGroup>
+            </InputOTP>
+          </div>
 
-        <Button
-          onClick={verify}
-          disabled={loading || code.length !== 6}
-          className="mt-8 h-11 w-full rounded-full text-sm font-semibold"
-        >
-          {loading ? "Verifying…" : "Verify & continue"}
-        </Button>
+          <Button
+            type="submit"
+            disabled={loading || code.length !== 6}
+            className="mt-8 h-11 w-full rounded-full text-sm font-semibold"
+          >
+            {loading ? "Verifying…" : "Verify & continue"}
+          </Button>
+        </form>
         <button
+          type="button"
           onClick={resend}
-          className="mt-3 block w-full text-center text-sm text-muted-foreground hover:text-foreground"
+          disabled={cooldown > 0}
+          className="mt-3 block w-full text-center text-sm text-muted-foreground hover:text-foreground disabled:opacity-50"
         >
-          Didn't get a code? <span className="font-medium text-primary">Resend</span>
+          {cooldown > 0 ? (
+            `Resend available in ${cooldown}s`
+          ) : (
+            <>
+              Didn't get a code? <span className="font-medium text-primary">Resend</span>
+            </>
+          )}
         </button>
       </main>
     </div>
